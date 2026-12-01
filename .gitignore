@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local credentials and research artifacts
+.env.*
+*.pem
+*.key
+/data/*
+!/data/README.md
+/notebooks/local/
+/experiments/local/
+/results/*
+!/results/README.md
+/figures/*
+!/figures/README.md
+/manuscript/local/
