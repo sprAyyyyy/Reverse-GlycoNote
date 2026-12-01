@@ -1,0 +1,37 @@
+# Minimum viable scientific specification
+
+**Scientific scope approved by the project owner on 1 December 2026.** V0.1 specifies a deterministic list of exact precursor and single-cleavage product masses. Software implementation is a subsequent task. [Owner decision](../research/DECISIONS.md)
+
+The public result can answer “which product formulas can this composition accommodate?” or “which products have a witness in this rooted structure?” A user seeking a predicted experimental spectrum needs a later, separately validated capability.
+
+## Inputs and admissibility
+
+| Field | Approved V0.1 | Required behavior at the boundary |
+|---|---|---|
+| Analyte | Free, reducing, native, underivatized, unreduced oligosaccharide. Released glycans are the intended specimens. The six documented maltotriose spectra are approved as development surrogates under their recorded permissions. | Record biological release or reference-standard origin separately. Reject nonreducing end caps, attached peptides/lipids, labels, alditols, unknown end state and unusual terminal groups. |
+| Residues | Hex, HexNAc, dHex in the structural and composition front ends | Preserve explicit identities and stereochemistry when supplied. Unspecified identity within a supported mass class is allowed and visible. Neu5Ac, Neu5Gc, Pent and HexA have mass references for later extensions. Acidic or modified analytes need reviewed ion chemistry. |
+| Ion | Positive, precursor `[M+H]+`, candidate product charge +1 with one proton | Require an explicit ion declaration for experimental data. Charge alone cannot determine the adduct. Other charge states, carriers, salt exchange, radicals and mixed adducts are arithmetic controls only. |
+| Molecular graph | One connected acyclic O-glycosidic tree, one identified free reducing root, one parent per nonroot node | An unknown linkage position or anomer is acceptable for these elemental sums if the endpoints and root are fixed. Report it. Reject ambiguous endpoints, cycles and unordered alternative topologies presented as one tree. Process explicitly listed isomers separately. |
+| Composition mode | Nonempty vector of nonnegative integer counts over supported classes, free end declared, no graph required | Return an intact mass and proper candidate subcompositions with both terminal conventions. Do not assign an edge, construct a topology, or infer a unique isomer. A singleton has zero product candidates. |
+| Structure mode | Node identities or mass classes, stable node/edge IDs and rooted connectivity | Derive the precursor composition. Check any supplied composition against it. Emit one B and one Y witness for each cut. |
+| Acquisition context | Optional for arithmetic, mandatory for eligible experimental comparisons | Record MS level/isolation, activation type, analyzer, polarity, precursor/adduct/charge, reducing end, energy value **and units**, source setting, acquisition window, processing and provenance. Missing metadata gets an explicit missingness reason. |
+
+C/Z offsets and sodium illustrate independent arithmetic checks. Double cleavage, internal ions, cross-ring products, neutral losses, isotope envelopes, rearrangements, in-source products and transition probabilities need separately specified rules. Fucosylated structures can pass graph tests while a positive-ion spectrum also contains migrated fucose. Retain that hazard on interpretation. [Domon and Costello](https://doi.org/10.1007/BF01049915) · [Mucha et al.](https://doi.org/10.1002/anie.201801418)
+
+## Output contract
+
+1. One precursor record with formula of the neutral analyte, ion-carrier counts, signed charge, exact-mass convention, unrounded theoretical `m/z`, origin of the input and chemistry profile.
+2. Composition mode returns one row per proper vector and formal terminal convention. A distal-like basis uses residue sums, a reducing-like basis adds one water. Mark topology as unavailable. These rows are the baseline.
+3. Structure mode returns distinguishable edge witnesses and a separate index of formula/mass groups suitable for peak matching. Every row retains the edge, direction, retained nodes or recoverable node set, composition, neutral basis, series, carrier, charge and calculated `m/z`. A user must be able to recover all positional alternatives from a mass group.
+4. Omit predicted intensities, ranks and occurrence probabilities from both modes. In a typed export with reserved fields their values are null with status `unestimated`. Uniform stick heights used by external plotting software are not data. If observed peaks are supplied later, store measured intensities in a separate table keyed by spectrum and peak.
+5. Every invocation has a chemistry-profile ID, constants version, software revision, deterministic ordering and typed outcome. A partial list caused by a resource limit cannot masquerade as a complete result.
+
+## Feasibility and decision
+
+The inspected MassBank maltotriose series supports a small positive singly protonated native-sugar pilot with known energy settings. Its source specimen is a purchased linear trisaccharide. The named projects do not yet supply a qualified set of independently established branched, released glycans with per-scan precursor chemistry, acquisition conditions and independent fragment labels under this profile. Six energy settings on one standard count as one structure. The verified public spectra establish acquisition compatibility. They do not establish the coverage of branched N-/O-glycans or discrimination of linkage isomers. [Maltotriose record](https://github.com/MassBank/MassBank-data/blob/a35b0885ace0b48a497650695c31893d10a3b032/MSSJ/MSBNK-MSSJ-MSJ04433.txt) · [Dataset assessment](../research/DATASET_FEASIBILITY.md)
+
+**Approved route.** The first theoretical profile uses native +1 B/Y and composition- and graph-level fixtures for Hex/HexNAc/dHex. Development-only feasibility checks may use MassBank MSJ04433–MSJ04438 under the record-level permissions. Confirmatory evaluation awaits independently documented standards and a separate owner decision. A project prioritizing abundant public released-glycan spectra could investigate a separate negative-ion reduced PGC/CID profile, exemplified by GPST000424. This would change the reducing-end mass, charge carrier, ion series and diagnostic chemistry and still needs independent standards. A project prioritizing independently characterized complex standards could instead specify labeled ion-mobility/in-source measurements from GPST000611 as a different experiment. Approval of either requires a new protocol and fixtures. [GPST000424](https://glycopost.glycosmos.org/entry/GPST000424) · [GPST000611 data overview](https://glycopost.glycosmos.org/data/GPST000611.0/Data%20overview.pdf)
+
+## Release gates
+
+The first claim is limited to exact calculations and witnessed structural feasibility within the approved chemistry. Unit and conservation gates in [the protocol](VALIDATION_PROTOCOL.md) must all pass. The approved six-spectrum pilot is limited to feasibility. Confirmatory comparisons require independent spectrum and fragment evidence, a qualified holdout, and separate approval of the prospective empirical protocol. A later acquisition-aware model would require matched experimental conditions, a predeclared output, and gains over condition-blind baselines on disjoint studies and structures. A pass at any one of these stages grants no claim at the next.
